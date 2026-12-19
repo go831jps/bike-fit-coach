@@ -156,7 +156,8 @@ function emptyMetrics() {
 
 const smooth = { knee: null, back: null, elbow: null };
 const kneeWin = [];
-const cad = { prevT: 0, prevV: 0, dir: 0, segMax: -1e9, segMin: 1e9, segMaxT: 0, segMinT: 0, revs: [], rpm: null };
+const cad = { state: 0, lastCross: 0, revs: [], rpm: null };
+const cadWin = [];
 
 const ses = {
   running: false, startedAt: 0, accum: 0,
@@ -546,54 +547,59 @@ function windowStats(now) {
 function resetTracking() {
   kneeWin.length = 0;
   smooth.knee = smooth.back = smooth.elbow = null;
-  cad.prevT = 0; cad.prevV = 0; cad.dir = 0;
-  cad.segMax = -1e9; cad.segMin = 1e9;
-  cad.segMaxT = 0; cad.segMinT = 0;
+  cad.state = 0; cad.lastCross = 0;
   cad.revs.length = 0; cad.rpm = null;
+  cadWin.length = 0;
   lastBdc = null; lastBdcAt = 0;
   lastMetrics = emptyMetrics();
   voice.pendingKey = "";
 }
 
-/* ── 케이던스: 무릎 각도 주기로 회전수 추정 ──────────────── */
+/* ── 케이던스: 무릎 각도 파형의 히스테리시스 교차로 회전수 추정 ──
+   3초 창의 최소/최대 사이 72%·28% 두 문턱을 오갈 때만 1회전으로 셉니다.
+   노이즈나 프레임 저하에서 생기는 작은 흔들림으로는 문턱을 넘지 못합니다. */
 function feedCadence(t, v) {
-  if (cad.prevT === 0) {
-    cad.prevT = t; cad.prevV = v;
-    cad.segMax = v; cad.segMin = v; cad.segMaxT = t; cad.segMinT = t;
-    return false;
-  }
-  let gotRev = false;
-  if (v > cad.prevV) {
-    if (cad.dir === -1) {
-      const depth = cad.segMax - cad.segMin;
-      const half = cad.segMinT - cad.segMaxT;
-      /* half는 ms 단위: 반주기 60~2500ms(=12~500rpm)만 인정 */
-      if (depth >= 9 && half > 60 && half < 2500) {
-        cad.revs.push(cad.segMinT);
-        gotRev = true;
-        if (cad.revs.length > 30) cad.revs.shift();
-      }
-      cad.segMax = cad.prevV; cad.segMaxT = cad.prevT;
-    }
-    cad.dir = 1;
-    if (v > cad.segMax) { cad.segMax = v; cad.segMaxT = t; }
-  } else {
-    if (cad.dir === 1) { cad.segMin = cad.prevV; cad.segMinT = cad.prevT; }
-    cad.dir = -1;
-    if (v < cad.segMin) { cad.segMin = v; cad.segMinT = t; }
-  }
-  cad.prevT = t; cad.prevV = v;
+  cadWin.push({ t: t, v: v });
+  while (cadWin.length && t - cadWin[0].t > 3000) cadWin.shift();
+  if (cadWin.length < 6) return false;
 
+  let mn = Infinity, mx = -Infinity;
+  for (let i = 0; i < cadWin.length; i++) {
+    if (cadWin[i].v < mn) mn = cadWin[i].v;
+    if (cadWin[i].v > mx) mx = cadWin[i].v;
+  }
+  const range = mx - mn;
+  if (range < 15) { cad.state = 0; return false; }
+
+  const hi = mn + range * 0.72;
+  const lo = mn + range * 0.28;
+  let gotRev = false;
+
+  if (cad.state === 0 && v >= hi) {
+    cad.state = 1;
+  } else if (cad.state === 1 && v <= lo) {
+    cad.state = 0;
+    if (cad.lastCross > 0) {
+      const gap = t - cad.lastCross;
+      if (gap > 250 && gap < 3000) {
+        cad.revs.push(t);
+        gotRev = true;
+        if (cad.revs.length > 20) cad.revs.shift();
+      }
+    }
+    cad.lastCross = t;
+  }
+
+  /* 최근 회전 간격의 중앙값 → RPM */
   const recent = [];
   for (let i = 0; i < cad.revs.length; i++) {
     if (t - cad.revs[i] <= 10000) recent.push(cad.revs[i]);
   }
-  if (recent.length >= 3 && (t - recent[recent.length - 1]) < 2600) {
+  if (recent.length >= 3 && (t - recent[recent.length - 1]) < 2500) {
     const gaps = [];
     for (let i = 1; i < recent.length; i++) gaps.push(recent[i] - recent[i - 1]);
     gaps.sort(function (a, b) { return a - b; });
     const med = gaps[Math.floor(gaps.length / 2)];
-    /* med는 ms 단위: 340~2200ms(=27~176rpm)만 인정 */
     cad.rpm = (med > 340 && med < 2200) ? Math.round(60000 / med) : null;
   } else {
     cad.rpm = null;
