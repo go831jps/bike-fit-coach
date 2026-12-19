@@ -1029,7 +1029,7 @@ function drawOverlay(lms, m) {
    ============================================================ */
 const demo = {
   t0: 0,
-  hip: { x: 500, y: 272 }, bb: { x: 640, y: 572 }, R: 44,
+  hip: { x: 500, y: 288 }, bb: { x: 640, y: 572 }, R: 44,
   l1: 178, l2: 186, torso: 192, backDeg: 44
 };
 
@@ -1058,7 +1058,7 @@ function startDemo() {
   W = 1280; H = 720;
   el.stageEmpty.hidden = true;
   el.btnDemo.classList.add("is-on");
-  el.btnDemo.innerHTML = '<span aria-hidden="true">⏹</span> 데모 종료';
+  el.btnDemo.innerHTML = '<span aria-hidden="true">⏹</span> 종료';
   el.btnSnap.disabled = false;
   el.chipSide.textContent = "데모";
   setStatus("데모 모드 · 가상 라이더");
