@@ -1029,7 +1029,7 @@ function drawOverlay(lms, m) {
    ============================================================ */
 const demo = {
   t0: 0,
-  hip: { x: 500, y: 288 }, bb: { x: 640, y: 572 }, R: 44,
+  hip: { x: 500, y: 284 }, bb: { x: 640, y: 572 }, R: 44,
   l1: 178, l2: 186, torso: 192, backDeg: 44
 };
 
@@ -1548,3 +1548,10 @@ function boot() {
 }
 
 boot();
+
+/* 디버그(?debug=1): 내부 상태 확인용 — 일반 사용에는 영향 없음 */
+if (location.search.indexOf("debug=1") > -1) {
+  window.__bfc = { state: state, cad: cad, ses: ses, demo: demo,
+    metrics: function () { return lastMetrics; },
+    settings: settings };
+}
