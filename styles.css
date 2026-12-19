@@ -625,6 +625,27 @@ b{font-weight:800;color:#fff;}
   .stage-actions{grid-template-columns:1.3fr 1fr 1fr 1fr;}
 }
 
+/* 세로(폰): 영상은 세로로 길게, 안내문은 칩과 겹치지 않게 */
+@media (orientation:portrait){
+  .stage{aspect-ratio:3/4;max-height:52dvh;}
+  .stage-empty{padding:42px 18px 62px;gap:7px;}
+  .stage-empty h2{font-size:15.5px;}
+  .setup-list{font-size:11.5px;}
+  .privacy-note{font-size:11px;}
+}
+
+/* 좁은 폰: 카메라 버튼은 한 줄 전체, 나머지는 3칸 */
+@media (max-width:520px){
+  .stage-actions{grid-template-columns:repeat(3,1fr);gap:6px;}
+  #btnCamera{grid-column:1 / -1;}
+  .btn{font-size:12px;padding:0 6px;gap:4px;min-width:0;}
+  .brand-text h1{font-size:15px;}
+  .timer-text{font-size:19px;}
+  .card-value .num{font-size:30px;}
+  .coach{padding:7px 10px;left:8px;right:8px;bottom:8px;}
+  .coach-text{font-size:12.5px;}
+}
+
 @media (orientation:landscape) and (min-width:820px){
   .app{gap:12px;padding-top:12px;}
   .layout{
@@ -650,8 +671,43 @@ b{font-weight:800;color:#fff;}
   .card-value .num{font-size:34px;}
 }
 
-@media (max-height:460px) and (orientation:landscape){
-  .topbar{display:none;}
-  .stage{max-height:calc(100dvh - 70px);}
+/* 가로로 눕힌 폰: 영상 최대화 + 지표 한눈에 */
+@media (orientation:landscape) and (max-height:520px){
+  .app{padding:6px 8px;gap:6px;}
+  .brand-mark{width:30px;height:30px;border-radius:9px;}
+  .brand-text h1{font-size:13px;}
   .brand-text p{display:none;}
+  .timer-box{padding:3px 9px;border-radius:10px;}
+  .timer-label{display:none;}
+  .timer-text{font-size:16px;}
+  .icon-btn{width:30px;height:30px;font-size:13px;}
+  .layout{grid-template-columns:minmax(0,1fr) 258px;gap:6px;align-items:stretch;}
+  .stage{aspect-ratio:auto;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 54px);border-radius:14px;}
+  .stage-actions{grid-template-columns:repeat(4,1fr);gap:4px;}
+  .btn{min-height:32px;font-size:10.5px;padding:0 4px;gap:3px;border-radius:10px;}
+  .coach{left:6px;right:6px;bottom:6px;padding:6px 9px;border-radius:10px;}
+  .coach-text{font-size:11.5px;}
+  .coach-ico{font-size:12px;}
+  .chip{font-size:10px;padding:3px 7px;}
+  .stage-empty{padding:34px 16px 54px;gap:5px;overflow-y:auto;}
+  .stage-empty h2{font-size:13px;}
+  .setup-list{font-size:10.5px;gap:2px;}
+  .privacy-note{font-size:10px;}
+  .stage-empty .small{font-size:9.5px;}
+  .metrics{gap:5px;}
+  .card{padding:6px 8px;border-radius:12px;}
+  .card-title{font-size:10px;}
+  .card-value .num{font-size:22px;}
+  .card-value .unit{font-size:10px;}
+  .card-hint{display:none;}
+  .meter{margin-bottom:3px;height:4px;}
+  .controls{gap:6px;padding:8px;border-radius:12px;}
+  .field-label{font-size:9.5px;}
+  .field-hint{font-size:9.5px;}
+  .seg button{min-height:28px;font-size:11px;}
+  .switch{padding:4px 8px 4px 5px;font-size:10.5px;border-radius:9px;}
+  .switch .track{width:26px;height:15px;}
+  .switch .track::after{width:11px;height:11px;}
+  .switch input:checked + .track::after{transform:translateX(11px);}
+  .foot-note{display:none;}
 }
