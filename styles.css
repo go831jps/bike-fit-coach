@@ -655,8 +655,8 @@ b{font-weight:800;color:#fff;}
   }
   .stage-panel{height:100%;}
   .stage{
-    aspect-ratio:auto;
-    flex:1 1 auto;
+    aspect-ratio:16/9;
+    flex:0 1 auto;
     height:auto;
     min-height:0;
     max-height:calc(100dvh - 190px);
