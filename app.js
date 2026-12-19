@@ -1229,7 +1229,7 @@ function drawDemoHud() {
   ctx.fillStyle = "rgba(255,255,255,.4)";
   ctx.textAlign = "right";
   ctx.textBaseline = "top";
-  ctx.fillText("카메라 없이 보는 화면 미리보기", W - 16 * s, 14 * s);
+  ctx.fillText("카메라 없이 보는 화면 미리보기", W - 16 * s, 44 * s);
   ctx.restore();
 }
 
