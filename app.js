@@ -492,9 +492,10 @@ function processPose(lms, now) {
   if (rawElbow != null) { smooth.elbow = lerpAngle(smooth.elbow, rawElbow); m.elbow = smooth.elbow; }
   else smooth.elbow = null;
 
-  /* 무릎 각도 → BDC(최근 3초 최대) + 케이던스 */
-  if (m.knee != null && m.knee > 45 && m.knee < 179) {
-    kneeWin.push({ t: now, v: m.knee });
+  /* 무릎 각도 → BDC(최근 3초 최대) + 케이던스
+     BDC는 스무딩 전 원값으로 추적합니다(저프레임에서 스무딩이 최대값을 깎아내림). */
+  if (rawKnee != null && rawKnee > 45 && rawKnee < 179) {
+    kneeWin.push({ t: now, v: rawKnee });
     while (kneeWin.length && now - kneeWin[0].t > BDC_WINDOW_MS) kneeWin.shift();
     const st = windowStats(now);
     if (st.range >= BDC_MIN_RANGE) {
@@ -504,6 +505,9 @@ function processPose(lms, now) {
     } else if (lastBdc != null && now - lastBdcAt < BDC_HOLD_MS) {
       m.bdc = lastBdc;
     }
+    m.cad = cad.rpm;
+  }
+  if (m.knee != null && m.knee > 45 && m.knee < 179) {
     if (feedCadence(now, m.knee) && ses.running) ses.revs++;
     m.cad = cad.rpm;
   }
