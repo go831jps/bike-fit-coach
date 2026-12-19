@@ -1566,4 +1566,11 @@ if (location.search.indexOf("debug=1") > -1) {
   window.__bfc = { state: state, cad: cad, ses: ses, demo: demo,
     metrics: function () { return lastMetrics; },
     settings: settings };
+  /* 모델 로딩만 따로 점검(카메라 없이) — ?debug=1 에서만 열립니다 */
+  window.__bfc.modelState = "none";
+  window.__bfc.loadModel = function () {
+    window.__bfc.modelState = "loading";
+    initPose().then(function () { window.__bfc.modelState = "ok"; },
+      function (e) { window.__bfc.modelState = "fail: " + ((e && e.message) || e); });
+  };
 }
