@@ -1,0 +1,35 @@
+{
+  "name": "바이크 핏 코치 — 실내자전거 실시간 자세 코칭",
+  "short_name": "바이크핏",
+  "description": "실내 자전거(로라) 훈련 중 카메라로 옆모습을 비추면 무릎·상체·팔꿈치 각도와 케이던스를 실시간 분석해 한국어 음성으로 코칭합니다. 영상은 기기 안에서만 처리됩니다.",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#07080c",
+  "theme_color": "#08090c",
+  "categories": ["health", "fitness", "sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
