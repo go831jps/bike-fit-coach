@@ -563,7 +563,8 @@ function feedCadence(t, v) {
     if (cad.dir === -1) {
       const depth = cad.segMax - cad.segMin;
       const half = cad.segMinT - cad.segMaxT;
-      if (depth >= 9 && half > 0.06 && half < 2.5) {
+      /* half는 ms 단위: 반주기 60~2500ms(=12~500rpm)만 인정 */
+      if (depth >= 9 && half > 60 && half < 2500) {
         cad.revs.push(cad.segMinT);
         gotRev = true;
         if (cad.revs.length > 30) cad.revs.shift();
@@ -588,7 +589,8 @@ function feedCadence(t, v) {
     for (let i = 1; i < recent.length; i++) gaps.push(recent[i] - recent[i - 1]);
     gaps.sort(function (a, b) { return a - b; });
     const med = gaps[Math.floor(gaps.length / 2)];
-    cad.rpm = (med > 0.34 && med < 2.2) ? Math.round(60 / med) : null;
+    /* med는 ms 단위: 340~2200ms(=27~176rpm)만 인정 */
+    cad.rpm = (med > 340 && med < 2200) ? Math.round(60000 / med) : null;
   } else {
     cad.rpm = null;
   }
